@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#534AB7">
+<title>Poslovne finansije — Kviz</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple: #534AB7;
+    --purple-dark: #3C3489;
+    --purple-light: #EEEDf8;
+    --green-bg: #EAF3DE;
+    --green-border: #3B6D11;
+    --green-text: #27500A;
+    --red-bg: #FCEBEB;
+    --red-border: #A32D2D;
+    --red-text: #791F1F;
+    --bg: #FFFFFF;
+    --bg2: #F5F5F7;
+    --text: #1A1A2E;
+    --text2: #5A5A72;
+    --text3: #9090A8;
+    --border: #E2E2EC;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .app {
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    background: var(--purple);
+    color: white;
+    padding: 20px 20px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    flex: 1;
+  }
+
+  .header p {
+    font-size: 12px;
+    opacity: 0.75;
+    margin-top: 3px;
+  }
+
+  .share-btn {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .share-btn:active { background: rgba(255,255,255,0.28); }
+
+  .progress-wrap {
+    background: rgba(255,255,255,0.25);
+    border-radius: 99px;
+    height: 5px;
+    margin-top: 14px;
+  }
+  .progress-bar {
+    background: white;
+    height: 5px;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* Body */
+  .content {
+    flex: 1;
+    padding: 20px 16px 32px;
+  }
+
+  .score-chip {
+    display: inline-flex;
+    align-items: center;
+    background: var(--purple-light);
+    color: var(--purple);
+    border-radius: 99px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .q-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+
+  .multi-hint {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .opt-btn {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.45;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    transition: background 0.12s, border-color 0.12s, transform 0.08s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 52px;
+  }
+
+  .opt-btn:active:not([disabled]) {
+    transform: scale(0.985);
+    background: var(--bg2);
+  }
+
+  @media (hover: hover) {
+    .opt-btn:hover:not([disabled]) {
+      background: var(--bg2);
+      border-color: #C8C8DC;
+    }
+  }
+
+  .opt-btn.selected {
+    background: var(--purple-light);
+    border-color: var(--purple);
+    color: var(--purple-dark);
+  }
+
+  .opt-btn.correct {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    color: var(--green-text);
+  }
+
+  .opt-btn.wrong {
+    background: var(--red-bg);
+    border-color: var(--red-border);
+    color: var(--red-text);
+  }
+
+  .opt-btn[disabled] { cursor: default; transform: none !important; }
+
+  .opt-label {
+    font-weight: 700;
+    min-width: 22px;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+
+  .opt-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    background: white;
+    flex-shrink: 0;
+    margin-top: 2px;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  .opt-btn.selected .opt-check {
+    background: var(--purple);
+    border-color: var(--purple);
+  }
+  .opt-btn.correct .opt-check {
+    background: var(--green-border);
+    border-color: var(--green-border);
+  }
+  .opt-btn.wrong .opt-check {
+    background: var(--red-border);
+    border-color: var(--red-border);
+  }
+
+  .check-icon {
+    display: none;
+    width: 10px;
+    height: 10px;
+  }
+  .opt-btn.selected .check-icon,
+  .opt-btn.correct .check-icon,
+  .opt-btn.wrong .check-icon { display: block; }
+  .opt-btn.wrong .check-icon { display: none; }
+  .opt-btn.correct .check-icon { display: block; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-radius: var(--radius);
+    font-size: 13.5px;
+    line-height: 1.55;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+  .feedback.bad { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Nav */
+  .nav-row {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .next-btn {
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1;
+    transition: background 0.15s, transform 0.08s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 52px;
+  }
+  .next-btn:active { background: var(--purple-dark); transform: scale(0.97); }
+
+  .check-btn {
+    background: white;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    flex: 1;
+    transition: background 0.15s, transform 0.08s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 52px;
+  }
+  .check-btn:active { background: var(--bg2); transform: scale(0.97); }
+
+  /* Result card */
+  .result-card {
+    text-align: center;
+    padding: 40px 16px 20px;
+  }
+
+  .result-icon { font-size: 56px; margin-bottom: 12px; }
+
+  .result-score {
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--purple);
+    line-height: 1;
+  }
+
+  .result-pct {
+    font-size: 18px;
+    color: var(--text2);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .result-msg {
+    font-size: 15px;
+    color: var(--text);
+    margin-top: 16px;
+    line-height: 1.6;
+    background: var(--bg2);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .restart-btn {
+    margin-top: 20px;
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 24px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text);
+    width: 100%;
+    transition: background 0.15s, transform 0.08s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 52px;
+  }
+  .restart-btn:active { background: var(--bg2); transform: scale(0.98); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1A1A2E;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 99px;
+    font-size: 14px;
+    z-index: 100;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>Priprema za kolokvijum<br>Poslovne finansije</h1>
+        <p>Pitanja i odgovori su nasumično pomešani</p>
+      </div>
+      <button class="share-btn" onclick="shareQuiz()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Podeli
+      </button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="prog" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="content" id="quiz-body"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var rawQuestions = [
+  { q: "Menadžerske opcije predstavljaju:", opts: ["Odluke menadžera vezane za izmene samog projekta nakon početka njegovog ostvarenja (sposobnost prilagođavanja donetih odluka promenama u poslovanju).","Odluke menadžera vezane za različite izvore finansiranja budućeg projekta.","Odluke menadžera vezane za različite dobavljače opreme za buduće projekte.","Odluke menadžera vezane za izbor između različitih projekata."], correct: [0], multi: false, explanation: "Menadžerske opcije su sposobnost menadžera da prilagode odluke tokom trajanja projekta." },
+  { q: "Kada je beta tržišnog portfelja jednaka 1.0 (β=1), tada Beta označava:", opts: ["Pokazatelj da promene u prinosu portfolija imaju istu tendenciju kao tržišni prinos.","Pokazatelj portfolija akcija koji nije jako podložan promenama tržišnih kretanja.","Pokazatelj da su promene u prinosu portfolija osetljivije od tržišnog portfolija.","Pokazatelj prosečnog prinosa portfolija tokom posmatranog perioda."], correct: [0], multi: false, explanation: "Beta = 1.0 znači da portfelj prati kretanje tržišta — isti tempo i smer kao tržišni prinos." },
+  { q: "Neto obrtni kapital se utvrđuje kao:", opts: ["Tekuća imovina − tekuće obaveze","Ukupna imovina − ukupne obaveze","Tekuća imovina − dugoročne obaveze","Ukupna imovina − dugoročne obaveze"], correct: [0], multi: false, explanation: "Neto obrtni kapital = Tekuća imovina − Tekuće obaveze." },
+  { q: "Šta pokazuje ciklus konverzije u gotovinu i zašto je važan za preduzeće?", opts: ["Pokazuje vreme koje je potrebno da se zalihe pretvore u gotovinu kroz prodaju i naplatu potraživanja.","Ukazuje na potrebu za održavanjem likvidnosti, jer meri vremenski raskorak između naplate i plaćanja.","Odnosi se isključivo na period otplate dugoročnih kredita.","Predstavlja vreme potrebno da se rashodi priznaju u bilansu uspeha."], correct: [0,1], multi: true, explanation: "Ciklus konverzije: a) prikazuje vreme od zaliha do naplate, i b) ukazuje na potrebu za likvidnošću." },
+  { q: "Kreditni uslov 4/15 neto 45 znači:", opts: ["Kupac stiče pravo na 4% kasa-skonta ako isplati dug u roku od 15 dana; u suprotnom mora platiti nominalni iznos do kraja kreditnog perioda od 45 dana.","Kupac stiče pravo na 15% kasa-skonta ako isplati dug u roku od 4 dana; u suprotnom plaća do 45. dana.","Kupac stiče pravo na 4% kasa-skonta u roku od 15 dana; u suprotnom plaća do 15. dana.","Kupac stiče pravo na 4% kasa-skonta u roku od 45 dana uz dodatni iznos od 15%."], correct: [0], multi: false, explanation: "4/15 neto 45: 4% popusta ako se plati za 15 dana; pun iznos do 45. dana." },
+  { q: "Šta podrazumeva strategija upravljanja zalihama Just in time?", opts: ["Strategija 'just in time' podrazumeva održavanje niskog nivoa zaliha i isporuku materijala tačno u trenutku kada su potrebni u proizvodnji.","Strategija 'just in case' zasniva se na minimizaciji zaliha i potpunom oslanjanju na dobavljače bez rezerve.","Strategija upravljanja zalihama ne utiče značajno na troškove poslovanja niti na efikasnost proizvodnje.","Strategija 'just in time' zahteva precizno planiranje i pouzdane dobavljače kako bi se izbegla kašnjenja i prekidi u proizvodnji."], correct: [0,3], multi: true, explanation: "JIT: nizak nivo zaliha + tačna isporuka, i zahteva precizno planiranje i pouzdane dobavljače." },
+  { q: "Šta predstavlja ciklus obrta zaliha?", opts: ["Vreme koje je potrebno da preduzeće proda ili potroši svoje zalihe, odnosno prosečan broj dana koliko zalihe ostaju u skladištu.","Ukupna vrednost zaliha koje preduzeće poseduje na kraju poslovnog perioda.","Period od trenutka naručivanja zaliha do njihove isporuke od strane dobavljača.","Vreme potrebno za naplatu potraživanja od kupaca."], correct: [0], multi: false, explanation: "Ciklus obrta zaliha = prosečan broj dana koji zalihe provedu u skladištu pre prodaje ili upotrebe." },
+  { q: "Šta predstavlja period naplate potraživanja?", opts: ["Vreme koje protekne od trenutka isporuke robe do prijema uplate od kupca, izraženo u prosečnom broju dana.","Ukupno vreme koje je potrebno za isporuku robe dobavljaču.","Period tokom kojeg se otpisuju nenaplativa potraživanja.","Vreme potrebno da se zalihe pretvore u gotovinu."], correct: [0], multi: false, explanation: "Period naplate potraživanja = prosečan broj dana između isporuke robe i naplate od kupca." },
+  { q: "Koje od sledećih metoda spadaju u metode za procenu isplativosti investicionih projekata?", opts: ["Interna stopa prinosa (IRR)","Indeks profitabilnosti (PI)","Trošak proizvodnje po jedinici proizvoda","Diskontovani period povraćaja","Neto sadašnja vrednost (NSV)"], correct: [0,1,3,4], multi: true, explanation: "IRR, PI, diskontovani period povraćaja i NSV su metode za ocenu isplativosti. Trošak po jedinici nije." },
+  { q: "Šta se meri putem varijanse i standardne devijacije u kontekstu investiranja?", opts: ["Prosečni prinos koji investicija ostvaruje u određenom vremenskom periodu.","Vreme koje je potrebno da se početno ulaganje u potpunosti povrati.","Ukupni rizik investicije, odnosno odstupanje stvarnog prinosa od očekivane vrednosti.","Rizik koji proizlazi iz promena tržišta i koji se ne može eliminisati diversifikacijom."], correct: [2], multi: false, explanation: "Varijansa i standardna devijacija mere ukupni rizik — odstupanje stvarnog od očekivanog prinosa." },
+  { q: "Šta predstavlja beta koeficijent u analizi rizika investicije?", opts: ["Predstavlja meru osetljivosti prinosa akcije u odnosu na promene prinosa tržišnog portfolija.","Pokazuje prosečan prinos akcije tokom posmatranog perioda.","Predstavlja meru ukupne profitabilnosti portfolija u odnosu na referentnu kamatnu stopu.","Predstavlja apsolutnu razliku između najvišeg i najnižeg prinosa akcije u posmatranom periodu."], correct: [0], multi: false, explanation: "Beta koeficijent meri sistematski rizik — osetljivost prinosa akcije na kretanje tržišnog portfolija." },
+  { q: "Koja formula pravilno prikazuje izračunavanje neto sadašnje vrednosti (NPV)?", opts: ["NSV = Σ(CFt / (1+r)^t) − C₀","NSV = Σ(CFt × r)t + C₀","NSV = Σ((CFt − C₀) / (1+r)^t)","NSV = SV − C₀"], correct: [0,3], multi: true, explanation: "Oba oblika su tačna: a) puna formula, d) skraćena forma." },
+  { q: "Koja formula ispravno prikazuje izračunavanje indeksa profitabilnosti (PI)?", opts: ["PI = [Σ(CFt / (1+r)^t)] / C₀","PI = Σ((CFt − C₀) / (1+r)^t)","PI = C₀ / [Σ(CFt / (1+r)^t)]","PI = NSV / C₀"], correct: [0], multi: false, explanation: "PI = sadašnja vrednost budućih novčanih tokova / početna investicija C₀." },
+  { q: "Koja formula prikazuje ispravno izračunavanje interne stope prinosa (IRR)?", opts: ["C₀ = Σ(CFt / (1+IRR)^t)","IRR = NSV / C₀","Σ(CFt / (1+IRR)^t) − C₀ = 0","IRR = Σ(C₀ / (1+CFt)^t)"], correct: [2], multi: false, explanation: "IRR je diskontna stopa pri kojoj je NSV jednaka nuli: Σ(CFt/(1+IRR)^t) − C₀ = 0." },
+  { q: "Kako se izračunava koeficijent obrta potraživanja?", opts: ["Neto prihod od prodaje / prosečan saldo kupaca","Neto prihod od prodaje / ukupna aktiva","Bruto prihod / obrtna imovina","Neto prihod od prodaje / prosečan saldo dobavljača"], correct: [0], multi: false, explanation: "Koeficijent obrta potraživanja = Neto prihod od prodaje / Prosečan saldo kupaca." },
+  { q: "Kako se izračunava koeficijent obrta zaliha?", opts: ["Trošak prodatih proizvoda / prosečne zalihe","Neto prihod od prodaje / ukupne zalihe","Trošak prodatih proizvoda / ukupna aktiva","Bruto dobit / prosečne zalihe"], correct: [0], multi: false, explanation: "Koeficijent obrta zaliha = Trošak prodatih proizvoda / Prosečne zalihe." },
+  { q: "Kako se izračunava koeficijent obrta plaćanja dobavljača?", opts: ["Trošak prodatih proizvoda / ukupna aktiva","Bruto dobit / prosečan saldo dobavljača","Neto prihod od prodaje / prosečan saldo dobavljača","Trošak prodatih proizvoda +/− promene zaliha / prosečan saldo dobavljača"], correct: [3], multi: false, explanation: "= (Trošak prodatih proizvoda +/− promene zaliha) / Prosečan saldo dobavljača." },
+  { q: "Kako se izračunava prinos na ukupno ulaganje ROI (Return on Investment)?", opts: ["Neto dobitak na raspolaganju običnim akcionarima / Ukupna imovina","Neto prihod od prodaje / Kratkoročne obaveze","Bruto dobit / Ukupni kapital","Neto dobit pre oporezivanja / Tekuća imovina"], correct: [0], multi: false, explanation: "ROI = Neto dobitak na raspolaganju akcionarima / Ukupna imovina." },
+  { q: "Koja formula ispravno prikazuje kako se izračunava standardna devijacija?", opts: ["σ = √(σ²)  — kvadratni koren varijanse","σ = COV(σJ, σm) / (σJ × σm)  — formula za korelacioni koeficijent","ρ = Σ Pj × (rj − E(R))²  — formula za varijansu"], correct: [0], multi: false, explanation: "σ = √varijansa. Opcija b) je korelacija, c) je varijansa." },
+  { q: "Arbitražni model procenjivanja je višefaktorski model, koji promenljivost stope prinosa kapitalne aktive meri u odnosu na više faktora, a ne samo u odnosu na prinos tržišnog portfolija, kao što je to slučaj sa CAPM modelom.", opts: ["Tačno","Netačno"], correct: [0], multi: false, explanation: "Arbitražni model (APT) jeste višefaktorski model za razliku od CAPM koji koristi samo tržišni prinos." },
+  { q: "Najčešće korišćena mera sistematskog rizika akcije je:", opts: ["Varijacija stope prinosa akcije","Ukupan rizik stope prinosa akcije","Standardna devijacija stope prinosa akcije","Beta koeficijent akcije"], correct: [3], multi: false, explanation: "Beta koeficijent je standardna mera sistematskog (tržišnog) rizika akcije." },
+  { q: "Varijansa portfolija se sastoji iz nesistematskog i sistematskog dela rizika. Tržište nadoknađuje investitoru izloženost:", opts: ["Nesistematskom riziku","Sistematskom riziku","Ukupnom riziku"], correct: [1], multi: false, explanation: "Tržište (premija za rizik) nadoknađuje samo sistematski rizik, jer se nesistematski može eliminisati diversifikacijom." },
+  { q: "Investitori diversifikacijom ne mogu otkloniti sistematski rizik.", opts: ["Tačno","Netačno"], correct: [0], multi: false, explanation: "Tačno — sistematski rizik je tržišni rizik koji se ne može eliminisati diversifikacijom." },
+  { q: "Investitori će želeti da ulažu samo u one portfolije koji se nalaze na granici efikasnosti.", opts: ["Tačno","Netačno"], correct: [0], multi: false, explanation: "Tačno — efikasna granica predstavlja skup portfolija sa maksimalnim prinosom za dati nivo rizika." },
+  { q: "Efektivna godišnja kamatna stopa je kamatna stopa koja osigurava iste godišnje kamate kao i realna stopa kada se ukamaćuje na m perioda godišnje.", opts: ["Tačno","Netačno"], correct: [1], multi: false, explanation: "Netačno — efektivna godišnja stopa osigurava iste kamate kao nominalna stopa ukamaćivana više puta godišnje." },
+  { q: "Kod odobravanja kratkoročnih kredita, osnovni kriterijum ocene kreditne sposobnosti je stepen likvidnosti preduzeća, odnosno njegova sposobnost pokrivanja dospelih kratkoročnih obaveza.", opts: ["Tačno","Netačno"], correct: [0], multi: false, explanation: "Tačno — likvidnost je ključni kriterijum pri odobravanju kratkoročnih kredita." },
+  { q: "Kreditna linija je:", opts: ["Kreditna linija kao vrsta osiguranog kratkoročnog kredita predstavlja ugovor preduzeća sa bankom, po kom preduzeće može u bilo koje vreme da pozajmi sredstva od banke do unapred određenog iznosa.","Kreditna linija kao vrsta neosiguranog kratkoročnog kredita predstavlja ugovor preduzeća sa bankom, po kom preduzeće može u bilo koje vreme da pozajmi sredstva od banke do unapred određenog iznosa.","Kreditna linija kao vrsta neosiguranog kratkoročnog kredita predstavlja ugovor preduzeća sa bankom, po kom preduzeće može u bilo koje vreme da pozajmi sredstva od banke do unapred neodređenog iznosa."], correct: [1], multi: false, explanation: "Kreditna linija je neosigurani kratkoročni kredit — ugovor sa bankom za pozajmljivanje do unapred određenog iznosa u bilo kom trenutku." },
+  { q: "Jednokratni kredit se obično daje onim preduzećima koja ne poseduju dobar kreditni bonitet.", opts: ["Tačno","Netačno"], correct: [1], multi: false, explanation: "Netačno — jednokratni kredit se daje preduzećima SA dobrim kreditnim bonitetom." },
+  { q: "Lombardni kredit je:", opts: ["Lombardni kredit, kao oblik kratkoročnog kredita podrazumeva da banka odobrava kredit na osnovu zaloga u obliku trajnijih i vrednijih nepokretnih stvari na određeno vreme i naravno uz određenu kamatu.","Lombardni kredit, kao oblik kratkoročnog kredita podrazumeva da banka odobrava kredit na osnovu zaloga u obliku trajnijih i vrednijih pokretnih stvari na određeno vreme i naravno uz određenu kamatu. Zaloge su obično mašine, umetniine, roba i druge pokretne vredne stvari.","Lombardni kredit, kao oblik dugoročnog kredita podrazumeva da banka odobrava kredit na osnovu zaloga u obliku trajnijih i vrednijih pokretnih stvari."], correct: [1], multi: false, explanation: "Lombardni kredit je kratkoročni kredit na osnovu zaloga u obliku pokretnih stvari (mašine, umetnine, roba)." },
+  { q: "Najznačajnije vrste kratkoročnih HOV su komercijalni zapisi, sertifikat o depozitu, blagajnički zapisi i akcije preduzeća.", opts: ["Tačno","Netačno"], correct: [1], multi: false, explanation: "Netačno — akcije preduzeća nisu kratkoročne HOV. Kratkoročne HOV su komercijalni zapisi, sertifikati o depozitu i blagajnički zapisi." },
+  { q: "Neto obrtni kapital predstavlja zbir tekuće imovine i tekućih obaveza.", opts: ["Tačno","Netačno"], correct: [1], multi: false, explanation: "Netačno — neto obrtni kapital je RAZLIKA (tekuća imovina − tekuće obaveze), ne zbir." },
+  { q: "Bilans stanja predstavlja finansijski izveštaj koji prikazuje imovinu, obaveze i kapital (vlasničku glavnicu) preduzeća na određen dan, i to najčešće na kraju godine ili kvartala.", opts: ["Tačno","Netačno"], correct: [0], multi: false, explanation: "Tačno — bilans stanja je statički finansijski izveštaj koji prikazuje finansijsku poziciju na određeni dan." },
+  { q: "Bilans uspeha nam prikazuje prihode, rashode, i neto dobit (gubitak) preduzeća ostvaren u određenom vremenskom periodu.", opts: ["Tačno","Netačno"], correct: [0], multi: false, explanation: "Tačno — bilans uspeha je dinamički izveštaj koji pokriva određeni vremenski period." },
+  { q: "Koji racio nam pokazuje da li je preduzeće u stanju da sa raspoloživom tekućom imovinom pokrije svoje tekuće obaveze?", opts: ["Stopa ili marža bruto dobiti","Koeficijent obrta potraživanja","Racio levridž pokrića gotovinom","Tekući racio likvidnosti","Poslovni ciklus nasuprot ciklusu gotovine"], correct: [3], multi: false, explanation: "Tekući racio likvidnosti = Tekuća imovina / Tekuće obaveze. Pokazuje sposobnost pokrivanja kratkoročnih obaveza." },
+  { q: "Da li je ROI skraćenica od:", opts: ["Prinos na ulaganje ili stopa prinosa na ulaganje","Prinos na glavnicu ili stopa prinosa na glavnicu"], correct: [0], multi: false, explanation: "ROI = Return on Investment = Prinos na ulaganje." },
+  { q: "Da li je tačno da je osnovni motiv i cilj finansijskog upravljanja maksimizacija bogatstva zaposlenih u preduzeću. Postizanje ovog cilja se obično potvrđuje kroz maksimizaciju profita i zarada po akciji.", opts: ["Tačno","Netačno"], correct: [1], multi: false, explanation: "Netačno — osnovni cilj finansijskog upravljanja je maksimizacija bogatstva VLASNIKA (akcionara), ne zaposlenih." },
+  { q: "Da li je ispravan iskaz načela rentabilnosti? Rentabilnost = (ukupni prihodi − ukupni rashodi) / angažovani kapital", opts: ["Tačno","Netačno"], correct: [0], multi: false, explanation: "Tačno — rentabilnost se izračunava kao odnos neto dobiti prema angažovanom kapitalu." },
+  { q: "Pronađi netačan odgovor. Osnovna načela finansijske politike su:", opts: ["Načelo profitabilnosti","Načelo finansijske elastičnosti - fleksibilnosti","Načelo rentabilnosti","Načelo finansijske stabilnosti","Načelo likvidnosti"], correct: [0], multi: false, explanation: "Netačan odgovor je 'Načelo profitabilnosti' — osnovna načela su: rentabilnost, likvidnost, stabilnost i fleksibilnost." },
+  { q: "Pronađi netačan odgovor. Postoje tri osnovna organizaciona oblika poslovanja:", opts: ["Berza","Preduzeća u vlasništvu pojedinca","Korporacija","Ortakluk"], correct: [0], multi: false, explanation: "Berza nije organizacioni oblik poslovanja. Tri osnovna oblika su: preduzeće u vlasništvu pojedinca, ortakluk i korporacija." },
+  { q: "Da li se donošenje odluka o početnom investiranju odnosi na određivanje ukupnog iznosa imovine koji je potreban za početak poslovanja preduzeća, tj. vrednost imovine izražene u bilansu stanja na strani AKTIVE?", opts: ["Tačno","Netačno"], correct: [0], multi: false, explanation: "Tačno — odluka o početnom investiranju određuje strukturu i iznos imovine potrebne za start poslovanja (strana aktive)." }
+];
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function buildQuestions() {
+  var shuffledQs = shuffle(rawQuestions);
+  var result = [];
+  for (var i = 0; i < shuffledQs.length; i++) {
+    var q = shuffledQs[i];
+    var indices = q.opts.map(function(_, idx) { return idx; });
+    var shuffledIdx = shuffle(indices);
+    var newOpts = shuffledIdx.map(function(idx) { return q.opts[idx]; });
+    var oldToNew = {};
+    for (var j = 0; j < shuffledIdx.length; j++) { oldToNew[shuffledIdx[j]] = j; }
+    var newCorrect = q.correct.map(function(c) { return oldToNew[c]; });
+    result.push({ q: q.q, opts: newOpts, correct: newCorrect, multi: q.multi, explanation: q.explanation });
+  }
+  return result;
+}
+
+var questions = buildQuestions();
+var current = 0;
+var score = 0;
+
+function render() {
+  var body = document.getElementById('quiz-body');
+  var total = questions.length;
+
+  if (current >= total) {
+    var pct = Math.round((score / total) * 100);
+    var icon = pct >= 80 ? '🎉' : pct >= 60 ? '📚' : '💪';
+    var msg = pct >= 80
+      ? "Odlično! Dobro si savladao/la gradivo."
+      : pct >= 60
+      ? "Solidno! Preporučujem još jednom pregled tema gde si pogrešio/la."
+      : "Ima još mesta za napredak — prođi ponovo kroz gradivo.";
+    body.innerHTML =
+      '<div class="result-card">' +
+      '<div class="result-icon">' + icon + '</div>' +
+      '<div class="result-score">' + score + '/' + total + '</div>' +
+      '<div class="result-pct">' + pct + '% tačnih odgovora</div>' +
+      '<div class="result-msg">' + msg + '</div>' +
+      '<button class="restart-btn" onclick="restart()">↩ Počni ponovo (novo mešanje)</button>' +
+      '</div>';
+    document.getElementById('prog').style.width = '100%';
+    return;
+  }
+
+  document.getElementById('prog').style.width = Math.round((current / total) * 100) + '%';
+  var q = questions[current];
+
+  var optsHtml = '';
+  for (var i = 0; i < q.opts.length; i++) {
+    var label = String.fromCharCode(65 + i);
+    if (q.multi) {
+      optsHtml +=
+        '<button class="opt-btn" id="opt' + i + '" onclick="toggleOpt(' + i + ')">' +
+        '<div class="opt-check" id="chkbox' + i + '">' +
+        '<svg class="check-icon" viewBox="0 0 10 10" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg>' +
+        '</div>' +
+        '<span>' + q.opts[i] + '</span>' +
+        '<input type="checkbox" id="cb' + i + '" style="display:none">' +
+        '</button>';
+    } else {
+      optsHtml +=
+        '<button class="opt-btn" id="opt' + i + '" onclick="pickSingle(' + i + ')">' +
+        '<span class="opt-label">' + label + ')</span>' +
+        '<span>' + q.opts[i] + '</span>' +
+        '</button>';
+    }
+  }
+
+  var multiHint = q.multi
+    ? '<div class="multi-hint">⚠️ Moguće više tačnih odgovora — označi sve tačne, zatim klikni Potvrdi.</div>'
+    : '';
+
+  var navBtns = q.multi
+    ? '<button class="check-btn" id="chk" onclick="checkMulti()">Potvrdi odgovore</button>'
+    : '<span></span>';
+
+  body.innerHTML =
+    '<div class="score-chip">' + (current + 1) + ' / ' + total + '</div>' +
+    '<div class="q-text">' + q.q + '</div>' +
+    multiHint +
+    '<div class="options">' + optsHtml + '</div>' +
+    '<div class="feedback" id="fb"></div>' +
+    '<div class="nav-row" id="nav">' + navBtns + '</div>';
+}
+
+function toggleOpt(idx) {
+  var btn = document.getElementById('opt' + idx);
+  if (btn.disabled) return;
+  var cb = document.getElementById('cb' + idx);
+  cb.checked = !cb.checked;
+  if (cb.checked) {
+    btn.classList.add('selected');
+  } else {
+    btn.classList.remove('selected');
+  }
+}
+
+function pickSingle(idx) {
+  var q = questions[current];
+  var correct = q.correct[0];
+  var isCorrect = idx === correct;
+  if (isCorrect) score++;
+  for (var i = 0; i < q.opts.length; i++) {
+    var btn = document.getElementById('opt' + i);
+    btn.disabled = true;
+    btn.classList.remove('selected');
+    if (i === correct) btn.classList.add('correct');
+    else if (i === idx && !isCorrect) btn.classList.add('wrong');
+  }
+  showFeedback(isCorrect, q.explanation);
+  showNextBtn();
+}
+
+function checkMulti() {
+  var q = questions[current];
+  var correctSet = {};
+  for (var c = 0; c < q.correct.length; c++) correctSet[q.correct[c]] = true;
+  var selected = {};
+  for (var i = 0; i < q.opts.length; i++) {
+    var cb = document.getElementById('cb' + i);
+    if (cb && cb.checked) selected[i] = true;
+  }
+  var isCorrect = true;
+  for (var k in correctSet) { if (!selected[k]) { isCorrect = false; break; } }
+  if (isCorrect) {
+    for (var k in selected) { if (!correctSet[k]) { isCorrect = false; break; } }
+  }
+  if (isCorrect) score++;
+  for (var i = 0; i < q.opts.length; i++) {
+    var btn = document.getElementById('opt' + i);
+    btn.disabled = true;
+    btn.classList.remove('selected');
+    if (correctSet[i]) btn.classList.add('correct');
+    else if (selected[i]) btn.classList.add('wrong');
+  }
+  var chk = document.getElementById('chk');
+  if (chk) chk.style.display = 'none';
+  showFeedback(isCorrect, q.explanation);
+  showNextBtn();
+}
+
+function showFeedback(isCorrect, explanation) {
+  var fb = document.getElementById('fb');
+  fb.className = 'feedback show ' + (isCorrect ? 'ok' : 'bad');
+  fb.innerHTML = (isCorrect ? '<strong>✓ Tačno!</strong> ' : '<strong>✗ Netačno.</strong> ') + explanation;
+}
+
+function showNextBtn() {
+  var nav = document.getElementById('nav');
+  var label = current === questions.length - 1 ? 'Završi kviz ✓' : 'Sledeće pitanje →';
+  var btn = document.createElement('button');
+  btn.className = 'next-btn';
+  btn.textContent = label;
+  btn.onclick = function() { current++; render(); window.scrollTo(0, 0); };
+  nav.appendChild(btn);
+}
+
+function restart() {
+  questions = buildQuestions();
+  current = 0;
+  score = 0;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+function shareQuiz() {
+  var shareData = {
+    title: 'Poslovne finansije — Kviz',
+    text: 'Priprema za kolokvijum iz Poslovnih finansija — ' + rawQuestions.length + ' pitanja sa objašnjenjima',
+    url: window.location.href
+  };
+
+  if (navigator.share) {
+    navigator.share(shareData).catch(function() {});
+  } else {
+    var dummy = document.createElement('textarea');
+    dummy.value = window.location.href;
+    document.body.appendChild(dummy);
+    dummy.select();
+    try {
+      document.execCommand('copy');
+      showToast('✓ Link iskopiran u clipboard!');
+    } catch(e) {
+      showToast('Link: ' + window.location.href);
+    }
+    document.body.removeChild(dummy);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
